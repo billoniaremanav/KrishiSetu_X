@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KrishiVerse AI: Farmer Dashboard</title>
+<meta name="claude:search" content="Working farming dashboard for Indian farmers in demo mode. Pages for dashboard, crop recommendation, weather alerts, crop roadmap with tasks, and mandi price comparison. Dark green sidebar with soft green cards. Similar to an agritech farm management app.">
+<style>
+:root{--bg:#f6faf3;--card:#eaf4e5;--ink:#123d27;--muted:#4b6455;--accent:#2f7d3b;--ai:#fff;--side:#123d27;--sideink:#eaf5e4;--line:#cfe0c8;--warn:#b45309;--bad:#b91c1c;--demo:#fef3c7;--demoink:#92400e;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a13;--card:#162a1e;--ink:#e6f3df;--muted:#9bb8a4;--accent:#6fc27c;--ai:#0e1a13;--side:#0a1410;--line:#27402f;--warn:#f0b84a;--bad:#f87171;--demo:#3b2f0b;--demoink:#fcd34d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1a13;--card:#162a1e;--ink:#e6f3df;--muted:#9bb8a4;--accent:#6fc27c;--ai:#0e1a13;--side:#0a1410;--line:#27402f;--warn:#f0b84a;--bad:#f87171;--demo:#3b2f0b;--demoink:#fcd34d;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.55 system-ui,"Noto Sans","Noto Sans Devanagari","Noto Sans Gujarati",sans-serif}
+:focus-visible{outline:3px solid #e8a317;outline-offset:2px}
+.app{display:flex;min-height:100vh}
+nav{width:230px;background:var(--side);color:var(--sideink);padding:18px 12px;flex-shrink:0}
+nav h1{font-size:1.15rem;margin:0 8px 2px}nav small{display:block;margin:0 8px 16px;opacity:.75;font-size:.78rem}
+nav a{display:block;color:inherit;text-decoration:none;padding:10px 12px;border-radius:10px;margin-bottom:2px}
+nav a[aria-current="page"]{background:var(--accent);color:#fff}nav a:hover{background:rgba(255,255,255,.1)}
+main{flex:1;padding:22px;max-width:980px;min-width:0}
+h2{font-size:1.6rem;margin:0 0 14px}h3{margin:0 0 8px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.grid .card{margin:0}
+.tag{display:inline-block;background:var(--demo);color:var(--demoink);font-size:.75rem;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.muted{color:var(--muted);font-size:.88rem}
+label{display:block;font-size:.9rem;margin-bottom:10px}
+input,select,textarea{width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);background:var(--ai);color:var(--ink);font:inherit;margin-top:4px}
+button,.btn{background:var(--accent);color:var(--ai);border:0;border-radius:10px;padding:10px 18px;font:600 1rem inherit;cursor:pointer;min-height:42px}
+button.ghost{background:none;border:1px solid var(--accent);color:var(--ink)}
+.big{font-size:2rem;font-weight:700}
+.alert{border-left:5px solid var(--warn);padding:8px 12px;background:var(--ai);border-radius:8px;margin-bottom:8px}.alert.high{border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.stage.done{opacity:.6}
+#menu{display:none;position:fixed;top:env(safe-area-inset-top,0px);right:10px;z-index:5}
+@media (max-width:760px){.app{display:block}nav{display:none;width:100%}nav.open{display:block}#menu{display:block}main{padding:14px}}
+.top{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--side);color:var(--sideink)}
+.top select{width:auto;margin:0;padding:6px 8px}
+.tabs{display:none}
+#menu{display:none!important}
+#splash{position:fixed;inset:0;background:var(--side);color:var(--sideink);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:20;transition:opacity .5s;text-align:center;padding:20px}
+#splash.hide{opacity:0;pointer-events:none}
+@media (max-width:760px){.tabs{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--side);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));z-index:6}
+.tabs a{flex:1;text-align:center;color:var(--sideink);text-decoration:none;font-size:.7rem;padding:4px 2px;border-radius:10px}
+.tabs a span{display:block;font-size:1.3rem}.tabs a[aria-current="page"]{background:var(--accent);color:#fff}main{padding-bottom:90px}}
+</style>
+</head>
+<body>
+<div id="splash"><div style="font-size:3.2rem">🌾</div><b style="font-size:1.4rem">KrishiVerse AI</b><small>From Soil to Harvest, From Harvest to Market.</small></div>
+<div class="top"><b>🌾 KrishiVerse AI</b><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिंदी</option><option value="gu">ગુજરાતી</option></select></div>
+<button id="menu" aria-label="Menu">Menu</button>
+<div class="app">
+<nav id="nav"><h1>KrishiVerse AI</h1><small>From Soil to Harvest, From Harvest to Market.</small>
+<a href="#dashboard">Dashboard</a><a href="#crops">Crop recommendation</a><a href="#weather">Weather</a><a href="#roadmap">Crop roadmap</a><a href="#mandi">Mandi prices</a><a href="#reminders">Reminders</a>
+<p class="muted" style="margin:14px 8px;color:inherit;opacity:.7">Demo mode. Sample farm in Surat, Gujarat.</p></nav>
+<main id="view" tabindex="-1"></main>
+<div class="tabs"><a href="#dashboard"><span>🏠</span>Home</a><a href="#crops"><span>🌱</span>Crops</a><a href="#weather"><span>⛅</span>Weather</a><a href="#roadmap"><span>🗓</span>Roadmap</a><a href="#mandi"><span>💰</span>Mandi</a><a href="#reminders"><span>🔔</span>Reminders</a></div>
+</div>
+<script>
+const DEMO='<span class="tag">Demo data</span>';
+const FARM={village:"Kamrej",district:"Surat",state:"Gujarat",soil:"Black (clayey)",ph:7.8};
+// Sample forecast snapshot (not live): a hosted page cannot call Open-Meteo.
+const WX={asOf:"Sample snapshot",cur:{t:31,h:62,w:14},days:[
+ ["Mon",34,27,2,0.1],["Tue",35,27,0,0],["Wed",33,26,66,0.9],["Thu",30,25,18,0.6],["Fri",32,26,5,0.3],["Sat",41,28,0,0],["Sun",33,26,8,0.2]]}; // day,max,min,rain mm,prob
+const CROPS=[
+ {n:"Cotton",s:"kharif",ph:[6,8.5],t:[21,35],r:[500,1000],w:1,soil:["black","alluvial"],d:180},
+ {n:"Groundnut",s:"kharif",ph:[6,7.5],t:[22,32],r:[500,900],w:1,soil:["sandy","alluvial","red"],d:110},
+ {n:"Paddy",s:"kharif",ph:[5.5,7.5],t:[22,35],r:[1000,2000],w:2,soil:["alluvial","black"],d:125},
+ {n:"Wheat",s:"rabi",ph:[6,8],t:[10,25],r:[300,900],w:1,soil:["alluvial","black"],d:120},
+ {n:"Chickpea",s:"rabi",ph:[6,8],t:[10,30],r:[400,700],w:0,soil:["black","alluvial","sandy"],d:105},
+ {n:"Mustard",s:"rabi",ph:[6,8],t:[10,25],r:[300,600],w:0,soil:["alluvial","sandy","black"],d:120},
+ {n:"Pearl millet (Bajra)",s:"kharif",ph:[6,8.5],t:[25,35],r:[300,600],w:0,soil:["sandy","red","alluvial"],d:85},
+ {n:"Maize",s:"kharif",ph:[5.5,7.5],t:[18,32],r:[500,1000],w:1,soil:["alluvial","red","black"],d:100}];
+const WATER=["low","medium","high"];
+const fit=(v,[lo,hi])=>v>=lo&&v<=hi?1:Math.max(0,1-Math.min(Math.abs(v-lo),Math.abs(v-hi))/(hi-lo));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s), fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+
+function alerts(){const a=[];WX.days.forEach(d=>{
+ if(d[3]>=64.5)a.push({t:"Heavy rainfall",d:d[0],sev:"high",why:d[3]+" mm forecast",next:"Check field drainage. Delay spraying and irrigation."});
+ if(d[1]>=40)a.push({t:"High temperature",d:d[0],sev:"medium",why:"Max "+d[1]+" °C forecast",next:"Irrigate early morning or evening."});});return a}
+const alertHtml=()=>alerts().map(a=>`<div class="alert ${a.sev}"><b>${a.t}</b> (${a.sev}) on ${a.d}<br>Why: ${a.why}<br>Next step: ${a.next}</div>`).join("")||"<p>No alerts in the 7-day forecast.</p>";
+
+const pages={
+dashboard(){const tasks=store.get("tasks",null);const plan=store.get("plan",null);
+ let next="Pick a crop and sowing date in Crop roadmap.";
+ if(plan&&tasks){const t=plan.stages.find(s=>!tasks[s.k]);next=t?`${t.name}: ${fmt(new Date(t.from))} to ${fmt(new Date(t.to))}`:"All stages marked done."}
+ return `<h2>Farmer dashboard</h2><div class="grid">
+ <div class="card"><h3>Farm location${DEMO}</h3>${FARM.village}, ${FARM.district}, ${FARM.state}</div>
+ <div class="card"><h3>Weather now${DEMO}</h3><div class="big">${WX.cur.t} °C</div>Humidity ${WX.cur.h}%, wind ${WX.cur.w} km/h<p class="muted">${WX.asOf}, not live.</p></div>
+ <div class="card"><h3>Soil status${DEMO}</h3>${FARM.soil}, pH ${FARM.ph}<br>Nitrogen, phosphorus, potassium: <b>Soil test required</b></div>
+ <div class="card"><h3>Next farming task</h3>${next}</div>
+ <div class="card"><h3>Weather alerts</h3>${alertHtml()}</div>
+ <div class="card"><h3>Start here</h3><a class="btn" href="#crops" style="text-decoration:none;display:inline-block">Find crops for my farm</a></div></div>`},
+
+crops(){return `<h2>Crop recommendation</h2><div class="card"><p class="muted">Rule-based baseline using broad agronomic ranges. It is not a trained model and does not predict yield or profit.</p>
+ <div class="grid"><label>Season<select id="s"><option>kharif</option><option>rabi</option></select></label>
+ <label>Soil type<select id="so"><option>black</option><option>alluvial</option><option>sandy</option><option>red</option></select></label>
+ <label>Soil pH (leave empty if unknown)<input id="ph" type="number" step="0.1" min="3" max="11" value="7.8"></label>
+ <label>Average temperature °C<input id="t" type="number" min="-5" max="55" value="30"></label>
+ <label>Annual rainfall mm<input id="r" type="number" min="0" max="6000" value="700"></label>
+ <label>Water availability<select id="w"><option>low</option><option selected>medium</option><option>high</option></select></label></div>
+ <button id="go">Recommend crops</button> <span id="err" style="color:var(--bad)"></span></div><div id="out"></div>`},
+
+weather(){const W=420,H=170,max=Math.max(...WX.days.map(d=>d[3]),10),bw=W/7;
+ const bars=WX.days.map((d,i)=>`<rect x="${i*bw+8}" y="${H-20-(d[3]/max)*110}" width="${bw-16}" height="${(d[3]/max)*110}" fill="#3b82f6" rx="4"/><text x="${i*bw+bw/2}" y="${H-5}" text-anchor="middle" font-size="11" fill="currentColor">${d[0]}</text><text x="${i*bw+bw/2}" y="${H-24-(d[3]/max)*110}" text-anchor="middle" font-size="10" fill="currentColor">${d[3]}</text>`).join("");
+ const pts=WX.days.map((d,i)=>`${i*bw+bw/2},${20+(45-d[1])*2}`).join(" ");
+ return `<h2>Weather intelligence${DEMO}</h2><div class="card"><h3>7-day forecast</h3><div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="min-width:420px;width:100%" role="img" aria-label="Rain bars in mm and max temperature line"><polyline points="${pts}" fill="none" stroke="#e8a317" stroke-width="3"/>${bars}</svg></div>
+ <p class="muted">Blue bars: rain in mm. Orange line: max temperature. Source: ${WX.asOf}. Live Open-Meteo data works in the full FastAPI version. Forecasts are uncertain.</p></div>
+ <div class="card"><h3>Alerts for this week</h3>${alertHtml()}</div>
+ <div class="card"><h3>Daily detail</h3><div class="scroll"><table><tr><th>Day</th><th>Max/Min °C</th><th>Rain mm</th><th>Rain chance</th></tr>${WX.days.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}/${d[2]}</td><td>${d[3]}</td><td>${Math.round(d[4]*100)}%</td></tr>`).join("")}</table></div></div>`},
+
+roadmap(){const plan=store.get("plan",null),done=store.get("tasks",{}),notes=store.get("notes",{});
+ const form=`<div class="card"><div class="grid"><label>Crop<select id="c">${CROPS.map(c=>`<option>${c.n}</option>`).join("")}</select></label><label>Sowing date<input id="d" type="date"></label></div><button id="mk">Create roadmap</button></div>`;
+ if(!plan)return `<h2>Crop roadmap</h2>${form}`;
+ const n=plan.stages.filter(s=>done[s.k]).length;
+ return `<h2>Roadmap: ${plan.crop}</h2><p class="muted">All dates are approximate (assumes about ${plan.days} days to harvest). Confirm with your KVK for your variety and area.</p>
+ <div class="card"><div class="bar"><i style="width:${n/plan.stages.length*100}%"></i></div>${n} of ${plan.stages.length} stages done <button class="ghost" id="reset" style="float:right">New roadmap</button></div>
+ ${plan.stages.map(s=>`<div class="card stage ${done[s.k]?"done":""}"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" style="width:22px;margin:0" data-k="${s.k}" ${done[s.k]?"checked":""}>${s.name}</label>
+ <p class="muted">About ${fmt(new Date(s.from))} to ${fmt(new Date(s.to))}</p><ul>${s.tasks.map(t=>`<li>${t}</li>`).join("")}</ul>
+ <label>Reminder date<input type="date" data-r="${s.k}" value="${s.rem}"></label><label>My notes<textarea rows="2" data-n="${s.k}">${notes[s.k]||""}</textarea></label></div>`).join("")}`},
+
+reminders(){const pl=store.get("plan",null),done=store.get("tasks",{});
+ if(!pl)return `<h2>Reminders</h2><div class="card">No roadmap yet. Create one in Crop roadmap to get reminders.</div>`;
+ const today=new Date().toISOString().slice(0,10),rows=pl.stages.filter(x=>!done[x.k]).sort((a,b)=>a.rem<b.rem?-1:1);
+ return `<h2>Reminders</h2><div class="card"><button id="notif">Enable browser notifications</button><p class="muted">Browser notifications work only while this page is open. Alerts when the app is closed need a push server.</p></div>`+(rows.map(x=>`<div class="card"><b>${x.name}</b> <span class="tag">${x.rem<today?"Overdue":x.rem===today?"Today":"Upcoming"}</span><br>Reminder date: ${fmt(new Date(x.rem))}</div>`).join("")||`<div class="card">All stages are done.</div>`)},
+mandi(){const rows=[["Cotton","Surat APMC","Surat","Medium staple",6800,"Quintal"],["Cotton","Rajkot APMC","Rajkot","Medium staple",7000,"Quintal"],["Groundnut","Gondal APMC","Rajkot","Bold",6100,"Quintal"],["Groundnut","Junagadh APMC","Junagadh","Bold",6050,"Quintal"],["Wheat","Surat APMC","Surat","Lokwan",2500,"Quintal"],["Wheat","Ahmedabad APMC","Ahmedabad","Lokwan",2550,"Quintal"]];
+ return `<h2>Mandi prices${DEMO}</h2><div class="card"><p><b>Sample dataset for demonstration. These are not live prices.</b> Live data needs Agmarknet or data.gov.in access.</p>
+ <label>Crop<select id="mc"><option>All</option><option>Cotton</option><option>Groundnut</option><option>Wheat</option></select></label>
+ <div class="scroll"><table id="mt"></table></div><p class="muted">Price date: sample (no date). Source: demo dataset. Tick markets to compare.</p></div>
+ <div class="card"><h3>Estimated net realization</h3><p class="muted">Enter your own costs. We only calculate once you provide them.</p>
+ <div class="grid"><label>Quantity (quintal)<input id="q" type="number" min="0"></label><label>Transport cost per trip (₹)<input id="tc" type="number" min="0"></label><label>Other costs (₹)<input id="oc" type="number" min="0"></label></div><div id="net" class="muted">Select markets and fill all three boxes.</div></div>
+ <script type="application/json" id="rows">${JSON.stringify(rows)}<\/script>`}
+};
+
+let lang=store.get("lang","en");
+const EX={Dashboard:["डैशबोर्ड","ડેશબોર્ડ"],"Crop recommendation":["फसल सुझाव","પાક સૂચન"],Weather:["मौसम","હવામાન"],"Crop roadmap":["फसल रोडमैप","પાક રોડમેપ"],"Mandi prices":["मंडी भाव","મંડીના ભાવ"],Reminders:["रिमाइंडर","રિમાઇન્ડર"],Home:["होम","હોમ"],Crops:["फसलें","પાક"],Roadmap:["रोडमैप","રોડમેપ"],Mandi:["मंडी","મંડી"],Season:["ऋतु (सीज़न)","ઋતુ"],Crop:["फसल","પાક"],Market:["बाज़ार","બજાર"],District:["ज़िला","જિલ્લો"],Variety:["किस्म","જાત"],Price:["भाव","ભાવ"],Unit:["इकाई","એકમ"],Quintal:["क्विंटल","ક્વિન્ટલ"],kharif:["खरीफ","ખરીફ"],rabi:["रबी","રવી"],black:["काली","કાળી"],alluvial:["जलोढ़","કાંપવાળી"],sandy:["रेतीली","રેતાળ"],red:["लाल","લાલ"],low:["कम","ઓછું"],medium:["मध्यम","મધ્યમ"],high:["अधिक","વધુ"],All:["सभी","બધા"],Cotton:["कपास","કપાસ"],Groundnut:["मूंगफली","મગફળી"],Paddy:["धान","ડાંગર"],Wheat:["गेहूँ","ઘઉં"],Chickpea:["चना","ચણા"],Mustard:["सरसों","રાઈ"],"Pearl millet (Bajra)":["बाजरा","બાજરી"],Maize:["मक्का","મકાઈ"],Sowing:["बुवाई","વાવણી"],Today:["आज","આજ"],Overdue:["देर हो चुकी","મોડું થયું"],Upcoming:["आने वाला","આગામી"]};
+const FR=[["Farmer dashboard","किसान डैशबोर्ड","ખેડૂત ડેશબોર્ડ"],["Demo data","डेमो डेटा","ડેમો ડેટા"],["Farm location","खेत का स्थान","ખેતરનું સ્થળ"],["Weather now","अभी का मौसम","હમણાંનું હવામાન"],["Soil status","मिट्टी की स्थिति","જમીનની સ્થિતિ"],["Next farming task","अगला खेती का काम","આગામી ખેતીનું કામ"],["Weather alerts","मौसम चेतावनी","હવામાન ચેતવણી"],["Alerts for this week","इस सप्ताह की चेतावनियाँ","આ અઠવાડિયાની ચેતવણીઓ"],["Soil test required","मिट्टी की जाँच ज़रूरी है","જમીનની તપાસ જરૂરી છે"],["Nitrogen, phosphorus, potassium","नाइट्रोजन, फॉस्फोरस, पोटैशियम","નાઇટ્રોજન, ફોસ્ફરસ, પોટેશિયમ"],["Black (clayey)","काली (चिकनी)","કાળી (ચીકણી)"],["Start here","यहाँ से शुरू करें","અહીંથી શરૂ કરો"],["Find crops for my farm","मेरे खेत के लिए फसल खोजें","મારા ખેતર માટે પાક શોધો"],["Recommend crops","फसल सुझाएँ","પાક સૂચવો"],["Soil type","मिट्टी का प्रकार","જમીનનો પ્રકાર"],["Soil pH (leave empty if unknown)","मिट्टी का pH (पता न हो तो खाली छोड़ें)","જમીનનો pH (ખબર ન હોય તો ખાલી રાખો)"],["Average temperature","औसत तापमान","સરેરાશ તાપમાન"],["Annual rainfall","वार्षिक वर्षा","વાર્ષિક વરસાદ"],["Water availability","पानी की उपलब्धता","પાણીની ઉપલબ્ધતા"],["Temperature","तापमान","તાપમાન"],["Rainfall","वर्षा","વરસાદ"],["Soil type","मिट्टी का प्रकार","જમીનનો પ્રકાર"],["good fit","अच्छा मेल","સારો મેળ"],["partial fit","आंशिक मेल","આંશિક મેળ"],["weak fit","कमज़ोर मेल","નબળો મેળ"],["Confirm with your nearest KVK or agriculture officer before sowing.","बुवाई से पहले अपने नज़दीकी KVK या कृषि अधिकारी से पुष्टि करें।","વાવણી પહેલાં તમારા નજીકના KVK અથવા કૃષિ અધિકારી પાસે ખાતરી કરો."],["Demo mode. Sample farm in Surat, Gujarat.","डेमो मोड। सूरत, गुजरात का नमूना खेत।","ડેમો મોડ. સુરત, ગુજરાતનું નમૂના ખેતર."],["No alerts in the 7-day forecast.","7 दिनों के पूर्वानुमान में कोई चेतावनी नहीं।","7 દિવસના અનુમાનમાં કોઈ ચેતવણી નથી."],["7-day forecast","7 दिन का पूर्वानुमान","7 દિવસનું અનુમાન"],["Sample snapshot","नमूना डेटा","નમૂના ડેટા"],["not live","लाइव नहीं","લાઇવ નથી"],["Heavy rainfall","भारी बारिश","ભારે વરસાદ"],["High temperature","अधिक तापमान","ઊંચું તાપમાન"],["Next step:","अगला कदम:","આગળનું પગલું:"],["Why:","कारण:","કારણ:"],["Check field drainage. Delay spraying and irrigation.","खेत की जल निकासी जाँचें। छिड़काव और सिंचाई टालें।","ખેતરના પાણીના નિકાલની તપાસ કરો. છંટકાવ અને સિંચાઈ મુલતવી રાખો."],["Irrigate early morning or evening.","सुबह जल्दी या शाम को सिंचाई करें।","વહેલી સવારે કે સાંજે સિંચાઈ કરો."],["Create roadmap","रोडमैप बनाएँ","રોડમેપ બનાવો"],["New roadmap","नया रोडमैप","નવો રોડમેપ"],["Sowing date","बुवाई की तारीख","વાવણીની તારીખ"],["Choose a sowing date","बुवाई की तारीख चुनें","વાવણીની તારીખ પસંદ કરો"],["Reminder date","रिमाइंडर की तारीख","રિમાઇન્ડરની તારીખ"],["My notes","मेरे नोट्स","મારી નોંધ"],["Land preparation","भूमि की तैयारी","જમીનની તૈયારી"],["Germination","अंकुरण","ઉગાવો"],["Vegetative growth","वानस्पतिक वृद्धि","વનસ્પતિ વૃદ્ધિ"],["Flowering","फूल आना","ફૂલ આવવા"],["Grain or fruit development","दाने या फल का विकास","દાણા કે ફળનો વિકાસ"],["Harvesting","कटाई","લણણી"],["Plough and level the field","हल चलाएँ और खेत समतल करें","ખેડ કરો અને ખેતર સમતલ કરો"],["Check soil moisture and drainage","मिट्टी की नमी और जल निकासी जाँचें","જમીનનો ભેજ અને પાણીના નિકાલની તપાસ કરો"],["Get a soil test if you have not done one","अगर नहीं कराई है तो मिट्टी की जाँच कराएँ","જો કરાવી ન હોય તો જમીનની તપાસ કરાવો"],["Sow on the planned date","तय तारीख पर बुवाई करें","નક્કી કરેલી તારીખે વાવણી કરો"],["Weed the field","खेत से खरपतवार निकालें","ખેતરમાંથી નીંદણ કાઢો"],["Harvest when the crop is mature","फसल पकने पर कटाई करें","પાક પાકે ત્યારે લણણી કરો"],["Irrigation check: keep soil moist, not waterlogged","सिंचाई जाँच: मिट्टी नम रखें, पानी भरा न रहे","સિંચાઈ તપાસ: જમીન ભેજવાળી રાખો, પાણી ભરાવા ન દો"],["Irrigation check: do not let the crop dry out","सिंचाई जाँच: फसल को सूखने न दें","સિંચાઈ તપાસ: પાકને સુકાવા ન દો"],["Weather precaution: check the 7-day forecast before field work","मौसम सावधानी: खेत का काम करने से पहले 7 दिन का पूर्वानुमान देखें","હવામાન સાવચેતી: ખેતીકામ પહેલાં 7 દિવસનું અનુમાન જુઓ"],["Estimated net realization","अनुमानित शुद्ध आय","અંદાજિત ચોખ્ખી આવક"],["Quantity (quintal)","मात्रा (क्विंटल)","જથ્થો (ક્વિન્ટલ)"],["Transport cost per trip (₹)","प्रति फेरा परिवहन खर्च (₹)","ટ્રીપ દીઠ પરિવહન ખર્ચ (₹)"],["Other costs (₹)","अन्य खर्च (₹)","અન્ય ખર્ચ (₹)"],["Mandi prices","मंडी भाव","મંડીના ભાવ"],["Reminders","रिमाइंडर","રિમાઇન્ડર"],["Enable browser notifications","ब्राउज़र सूचनाएँ चालू करें","બ્રાઉઝર સૂચનાઓ ચાલુ કરો"],["Notifications on","सूचनाएँ चालू हैं","સૂચનાઓ ચાલુ છે"],["Permission not granted","अनुमति नहीं मिली","પરવાનગી મળી નથી"],["Not supported here","यहाँ समर्थित नहीं","અહીં સપોર્ટ નથી"],["No roadmap yet. Create one in Crop roadmap to get reminders.","अभी कोई रोडमैप नहीं है। रिमाइंडर के लिए फसल रोडमैप बनाएँ।","હજી કોઈ રોડમેપ નથી. રિમાઇન્ડર માટે પાક રોડમેપ બનાવો."],["All stages are done.","सभी चरण पूरे हो गए।","બધા તબક્કા પૂર્ણ થયા."],["Reminder date:","रिमाइंडर की तारीख:","રિમાઇન્ડરની તારીખ:"],["Selected","चुना गया","પસંદ કરેલ"]].sort((a,b)=>b[0].length-a[0].length);
+const obs=new MutationObserver(()=>tr());
+function tr(){obs.disconnect();const i=lang==="hi"?1:2;
+ document.querySelectorAll("#view,nav,.tabs").forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const o=n.__o??(n.__o=n.data),t=o.trim();if(!t)continue;
+   if(n.parentNode.tagName==="OPTION"&&!n.parentNode.hasAttribute("value"))n.parentNode.setAttribute("value",t);
+   let r=o;if(lang!=="en"){if(EX[t])r=o.replace(t,EX[t][i-1]);else for(const f of FR)if(r.includes(f[0]))r=r.split(f[0]).join(f[i])}
+   if(n.data!==r)n.data=r}});
+ document.documentElement.lang=lang;obs.observe($("#view"),{childList:true,subtree:true})}
+$("#lang").value=lang;$("#lang").onchange=e=>{lang=e.target.value;store.set("lang",lang);tr()};
+setTimeout(()=>$("#splash").classList.add("hide"),matchMedia("(prefers-reduced-motion:reduce)").matches?0:900);
+function render(){const h=(location.hash||"#dashboard").slice(1);const p=pages[h]?h:"dashboard";
+ $("#view").innerHTML=pages[p]();document.querySelectorAll("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+p)||a.removeAttribute("aria-current"));
+ document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page")});
+ $("#nav").classList.remove("open");window.scrollTo(0,0);bind(p);
+ document.querySelectorAll(".tabs a").forEach(a=>a.getAttribute("href")==="#"+p?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));tr()}
+function bind(p){
+ if(p==="reminders"){$("#notif")&&($("#notif").onclick=async()=>{try{const r=await Notification.requestPermission();$("#notif").textContent=r==="granted"?"Notifications on":"Permission not granted"}catch(e){$("#notif").textContent="Not supported here"}})}
+ if(p==="crops")$("#go").onclick=()=>{const g=id=>$("#"+id).value,t=+g("t"),r=+g("r"),ph=g("ph")===""?null:+g("ph");
+  if(isNaN(t)||isNaN(r)||t<-5||t>55||r<0||r>6000||(ph!==null&&(ph<3||ph>11))){$("#err").textContent="Check your numbers: pH 3-11, temperature -5 to 55, rainfall 0-6000.";return}$("#err").textContent="";
+  const res=CROPS.filter(c=>c.s===g("s")).map(c=>{const parts={"Temperature":fit(t,c.t),"Rainfall":fit(r,c.r),"Soil type":c.soil.includes(g("so"))?1:.4,"Water availability":WATER.indexOf(g("w"))>=c.w?1:.3};if(ph!==null)parts["Soil pH"]=fit(ph,c.ph);
+   const v=Object.values(parts);return{c,score:v.reduce((a,b)=>a+b,0)/v.length,parts}}).sort((a,b)=>b.score-a.score).slice(0,3);
+  $("#out").innerHTML=res.map(x=>`<div class="card"><h3>${x.c.n}: fit ${x.score.toFixed(2)}</h3><ul>${Object.entries(x.parts).map(([k,v])=>`<li>${k}: ${v>=.85?"good fit":v>=.5?"partial fit":"weak fit"}</li>`).join("")}</ul><p class="muted">Needs ${WATER[x.c.w]} water. Season: ${x.c.s}. About ${x.c.d} days (approximate).${ph===null?" Soil pH missing: soil test required.":""}</p></div>`).join("")+`<p class="muted">Confirm with your nearest KVK or agriculture officer before sowing. No yield or profit is guaranteed.</p>`};
+ if(p==="roadmap"){const mk=$("#mk");if(mk){$("#d").valueAsDate=new Date();mk.onclick=()=>{const c=CROPS.find(x=>x.n===$("#c").value),s=new Date($("#d").value);if(isNaN(s)){mk.textContent="Choose a sowing date";return}
+   const A=(o)=>new Date(s.getTime()+o*864e5).toISOString().slice(0,10),D=c.d;
+   const st=[["Land preparation",-14,0,["Plough and level the field","Check soil moisture and drainage","Get a soil test if you have not done one"]],["Sowing",0,3,["Sow on the planned date","Check seed source and treatment advice from your KVK"]],["Germination",3,Math.round(D*.1),["Check how well seeds have come up","Irrigation check: keep soil moist, not waterlogged"]],["Vegetative growth",Math.round(D*.1),Math.round(D*.45),["Weed the field","Nutrient check: look at leaf colour, ask KVK for advice","Scout for pests twice a week"]],["Flowering",Math.round(D*.45),Math.round(D*.65),["Irrigation check: do not let the crop dry out","Watch weather alerts for heavy rain or wind"]],["Grain or fruit development",Math.round(D*.65),Math.round(D*.9),["Keep checking for pests and disease","Plan labour and storage for harvest"]],["Harvesting",Math.round(D*.9),D,["Harvest when the crop is mature","Dry and store produce safely; check mandi prices"]]];
+   store.set("plan",{crop:c.n,days:D,stages:st.map((x,i)=>({k:"s"+i,name:x[0],from:A(x[1]),to:A(x[2]),rem:A(x[1]),tasks:[...x[3],"Weather precaution: check the 7-day forecast before field work"]}))});store.set("tasks",{});store.set("notes",{});render()}}
+  document.querySelectorAll("[data-k]").forEach(e=>e.onchange=()=>{const d=store.get("tasks",{});d[e.dataset.k]=e.checked;store.set("tasks",d);render()});
+  document.querySelectorAll("[data-n]").forEach(e=>e.onchange=()=>{const d=store.get("notes",{});d[e.dataset.n]=e.value;store.set("notes",d)});
+  document.querySelectorAll("[data-r]").forEach(e=>e.onchange=()=>{const pl=store.get("plan");pl.stages.find(s=>s.k===e.dataset.r).rem=e.value;store.set("plan",pl)});
+  const rs=$("#reset");if(rs)rs.onclick=()=>{store.set("plan",null);render()}}
+ if(p==="mandi"){const rows=JSON.parse($("#rows").textContent);const sel=new Set();
+  const draw=()=>{const f=$("#mc").value;$("#mt").innerHTML="<tr><th></th><th>Crop</th><th>Market</th><th>District</th><th>Variety</th><th>Price</th><th>Unit</th></tr>"+rows.map((r,i)=>[r,i]).filter(([r])=>f==="All"||r[0]===f).map(([r,i])=>`<tr><td><input type="checkbox" style="width:20px" data-i="${i}" ${sel.has(i)?"checked":""} aria-label="Compare ${r[1]}"></td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>₹${r[4]}</td><td>${r[5]}</td></tr>`).join("");
+   document.querySelectorAll("[data-i]").forEach(e=>e.onchange=()=>{e.checked?sel.add(+e.dataset.i):sel.delete(+e.dataset.i);calc()})};
+  const calc=()=>{const q=$("#q").value,tc=$("#tc").value,oc=$("#oc").value;if(!sel.size||q===""||tc===""||oc===""){$("#net").textContent="Select markets and fill all three boxes.";return}
+   $("#net").innerHTML=[...sel].map(i=>{const r=rows[i],net=r[4]*q-tc-oc;return `<p><b>${r[1]} (${r[0]})</b>: ₹${r[4]} x ${q} - ₹${tc} - ₹${oc} = <b>₹${net.toLocaleString("en-IN")}</b> (sample price)</p>`}).join("")};
+  ["q","tc","oc"].forEach(id=>$("#"+id).oninput=calc);$("#mc").onchange=draw;draw()}}
+$("#menu").onclick=()=>$("#nav").classList.toggle("open");
+addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>
